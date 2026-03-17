@@ -1,0 +1,6 @@
+2026-03-02 22:58:18,765 - ERROR - Extraction failed: [Errno 2] No such file or directory: 'data/data.csv'
+2026-03-02 23:02:30,999 - INFO - Extraction successful - 541909 rows loaded
+2026-03-02 23:02:31,568 - INFO - Initial rows: 541909
+2026-03-02 23:02:31,568 - INFO - Final rows: 392692
+2026-03-02 23:02:31,568 - INFO - Removed rows: 149217
+2026-03-02 23:02:55,755 - INFO - Data loaded successfully
