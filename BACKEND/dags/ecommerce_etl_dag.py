@@ -5,7 +5,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 
 
-# Default arguments for DAG
+# Default arguments
 default_args = {
     'owner': 'airflow',
     'retries': 2,
@@ -13,46 +13,34 @@ default_args = {
 }
 
 
-# Extract Function
+# Extract
 def extract_data():
-
     df = pd.read_csv("/opt/airflow/dags/data/data.csv", encoding="ISO-8859-1")
-
     df.to_csv("/opt/airflow/dags/data/raw_data.csv", index=False)
-
     print("Data extracted successfully")
 
 
-# Transform Function
+# Transform
 def transform_data():
-
-    df = pd.read_csv(
-        "/opt/airflow/dags/data/raw_data.csv",
-        encoding="latin1"
-    )
+    df = pd.read_csv("/opt/airflow/dags/data/raw_data.csv", encoding="latin1")
 
     df = df.drop_duplicates()
     df = df.dropna()
 
-    df.to_csv(
-        "/opt/airflow/dags/data/cleaned_data.csv",
-        index=False
-    )
-
+    df.to_csv("/opt/airflow/dags/data/cleaned_data.csv", index=False)
     print("Data transformed successfully")
 
 
-# Load Function
+# Load
 def load_data():
-
     df = pd.read_csv("/opt/airflow/dags/data/cleaned_data.csv")
 
     engine = create_engine(
-        "postgresql://airflow:airflow@postgres:5432/airflow"
+        "postgresql://airflow:airflow@backend-postgres-1:5432/airflow"
     )
 
     df.to_sql(
-        "ecommerce_sales",
+        "cleaned_data",   
         engine,
         if_exists="replace",
         index=False
@@ -61,7 +49,7 @@ def load_data():
     print("Data loaded into PostgreSQL successfully")
 
 
-# DAG Definition
+# DAG
 with DAG(
     dag_id='ecommerce_etl_dag',
     default_args=default_args,
@@ -70,23 +58,19 @@ with DAG(
     catchup=False
 ) as dag:
 
-
     extract_task = PythonOperator(
         task_id='extract_data',
         python_callable=extract_data
     )
-
 
     transform_task = PythonOperator(
         task_id='transform_data',
         python_callable=transform_data
     )
 
-
     load_task = PythonOperator(
         task_id='load_data',
         python_callable=load_data
     )
-
 
     extract_task >> transform_task >> load_task
